@@ -1,0 +1,17 @@
+! Title: Shorts 숨기기 (PC)
+! Description: PC 유튜브에서 쇼츠만 숨김 (AdGuard)
+! Expires: 1 day
+www.youtube.com##ytd-shorts
+www.youtube.com##ytm-shorts-lockup-view-model
+www.youtube.com##ytd-reel-shelf-renderer
+www.youtube.com##ytd-rich-shelf-renderer[is-shorts]
+www.youtube.com##ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model)
+www.youtube.com##grid-shelf-view-model:has(ytm-shorts-lockup-view-model)
+www.youtube.com##ytd-video-renderer:has(a#thumbnail[href*="/shorts/"])
+www.youtube.com##ytd-guide-entry-renderer:has(a[title="Shorts"])
+www.youtube.com##ytd-mini-guide-entry-renderer[aria-label="Shorts"]
+www.youtube.com##yt-tab-shape[tab-title="Shorts"]
+www.youtube.com##yt-lockup-view-model a[href*="/shorts/"]
+||youtube.com/youtubei/v1/reel/
+||youtube.com/shorts/$document
+www.youtube.com##.dummy-last-line
