@@ -1,5 +1,5 @@
-! Title: Shorts 숨기기 (폰)
-! Description: 모바일 유튜브 웹에서 쇼츠만 숨김 (AdGuard Mini + 삼성 인터넷)
+! Title: Shorts Phone
+! Description: Hide YouTube Shorts on mobile web
 ! Expires: 1 day
 youtube.com###player-shorts-container
 youtube.com##shorts-page
