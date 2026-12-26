@@ -1,5 +1,5 @@
-! Title: Shorts 숨기기 (PC)
-! Description: PC 유튜브에서 쇼츠만 숨김 (AdGuard)
+! Title: Shorts PC
+! Description: Hide YouTube Shorts on desktop
 ! Expires: 1 day
 www.youtube.com##ytd-shorts
 www.youtube.com##ytm-shorts-lockup-view-model

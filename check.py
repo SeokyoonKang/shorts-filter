@@ -27,6 +27,8 @@ links = watch.select('a[href*="/watch?"]')
 if not (cards and player and normal and links):
     print('UNKNOWN', len(cards), len(player), len(normal), len(links)); sys.exit()
 out = []
+# 한글이 들어간 phone.txt를 등록했을 때 삼성 인터넷에서 'AdGuard Mini 작동 안 함' 오류가 났다. 규칙 파일은 영문(ASCII)만 쓴다.
+if not open(os.path.join(here, kind + '.txt'), encoding='utf8').read().isascii(): out.append('rule file has non-ASCII text')
 for name, page, els in (('cards', search, cards), ('player', shorts, player), ('tab', search, tabs)):
     v = visible(page, els)
     if v: out.append(f'{name} {len(v)}/{len(els)} visible: {path(v[0])}')
