@@ -1,5 +1,6 @@
-"""유튜브 페이지를 받아 check.py로 점검한다. 두 번 연속 같은 쪽이 CHANGED일 때만 report.md를 만든다."""
-import json, os, re, subprocess, sys
+"""유튜브 페이지를 받아 check.py로 점검한다. 결과를 status.json에 쓴다."""
+import json, re, subprocess, sys
+from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 NORMAL = 'jNQXAC9IVRw'
 SITES = {'phone': ('https://m.youtube.com', '&persist_app=1&app=m'), 'pc': ('https://www.youtube.com', '')}
@@ -33,15 +34,25 @@ def once(pw, kind, n):
     r = subprocess.run([sys.executable, 'check.py', kind, *names], capture_output=True, text=True)
     return (r.stdout or 'UNKNOWN ' + r.stderr[-300:]).strip()
 
-bad = []
-with sync_playwright() as pw:
-    for kind in SITES:
-        res = []
-        for n in range(2):
-            try: res.append(once(pw, kind, n))
-            except Exception as e: res.append('UNKNOWN ' + str(e)[:200])
-            print(kind, n + 1, res[-1])
-            if res[-1].startswith('OK'): break
-        if len(res) == 2 and all(r.startswith('CHANGED') for r in res): bad.append(f'### {kind}.txt\n```\n{res[1]}\n```')
-if bad:
-    open('report.md', 'w').write('@SeokyoonKang 유튜브 구조가 바뀌어 쇼츠 규칙이 맞지 않습니다. 이 내용을 Claude에게 붙여넣고 규칙을 고쳐 달라고 하세요.\n\n' + '\n\n'.join(bad))
+def judge(res):
+    """한 번이라도 OK면 OK, 두 번 이상 CHANGED면 CHANGED, 나머지는 UNKNOWN"""
+    for r in res:
+        if r.startswith('OK'): return r
+    c = [r for r in res if r.startswith('CHANGED')]
+    return c[-1] if len(c) >= 2 else 'UNKNOWN ' + ' / '.join(res)
+
+if __name__ == '__main__':
+    now = datetime.now(timezone(timedelta(hours=9)))
+    st = {'date': now.strftime('%Y-%m-%d'), 'time': now.strftime('%H:%M')}
+    with sync_playwright() as pw:
+        for kind in SITES:
+            res = []
+            for n in range(3):
+                try: res.append(once(pw, kind, n))
+                except Exception as e: res.append('UNKNOWN ' + str(e)[:200])
+                print(kind, n + 1, res[-1])
+                if res[-1].startswith('OK') or sum(r.startswith('CHANGED') for r in res) == 2: break
+            st[kind] = judge(res)[:900]
+    st['ok'] = all(st[k].startswith('OK') for k in SITES)
+    json.dump(st, open('status.json', 'w'), ensure_ascii=False)
+    print(st)

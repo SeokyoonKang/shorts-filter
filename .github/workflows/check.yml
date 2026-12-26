@@ -1,30 +1,32 @@
 name: 쇼츠 규칙 점검
 on:
   schedule:
-    - cron: '23 10 * * *'   # 매일 19:23 KST
+    - cron: '3 22 * * *'   # 매일 07:03 KST
   workflow_dispatch:
 permissions:
-  contents: read
-  issues: write
+  contents: write
   actions: write
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q playwright beautifulsoup4 lxml && playwright install --with-deps chromium
-      - run: python run.py
-      - name: 바뀌었을 때만 이슈 등록
+      - id: check
+        continue-on-error: true
         run: |
-          [ -f report.md ] || exit 0
-          n=$(gh issue list --state open --search '"쇼츠 규칙 교체 필요" in:title' --json number --jq length)
-          [ "$n" = 0 ] && gh issue create --title "쇼츠 규칙 교체 필요" --body-file report.md || true
+          pip install -q playwright beautifulsoup4 lxml && playwright install --with-deps chromium
+          python run.py
+      - name: 결과를 status 브랜치에 기록
+        run: |
+          [ -f status.json ] || printf '{"date":"%s","ok":false,"error":"script failed"}' "$(TZ=Asia/Seoul date +%F)" > status.json
+          mkdir /tmp/s && cp status.json /tmp/s && cd /tmp/s && git init -qb status && git add status.json
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm status
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" status
       - name: 60일 자동 중지 방지
         if: always()
-        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/check.yml/enable"
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/check.yml/enable"
