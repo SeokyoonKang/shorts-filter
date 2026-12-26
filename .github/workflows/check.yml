@@ -1,0 +1,30 @@
+name: 쇼츠 규칙 점검
+on:
+  schedule:
+    - cron: '23 10 * * *'   # 매일 19:23 KST
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  actions: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q playwright beautifulsoup4 lxml && playwright install --with-deps chromium
+      - run: python run.py
+      - name: 바뀌었을 때만 이슈 등록
+        run: |
+          [ -f report.md ] || exit 0
+          n=$(gh issue list --state open --search '"쇼츠 규칙 교체 필요" in:title' --json number --jq length)
+          [ "$n" = 0 ] && gh issue create --title "쇼츠 규칙 교체 필요" --body-file report.md || true
+      - name: 60일 자동 중지 방지
+        if: always()
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/check.yml/enable"
