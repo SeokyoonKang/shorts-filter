@@ -1,11 +1,11 @@
 ! Title: Shorts 숨기기 (폰)
 ! Description: 모바일 유튜브 웹에서 쇼츠만 숨김 (AdGuard Mini + 삼성 인터넷)
 ! Expires: 1 day
-youtube.com###player-shorts-container
-youtube.com##shorts-page
-youtube.com##shorts-video
+youtube.com###player-zz-container
+youtube.com##zz-page
+youtube.com##zz-video
 youtube.com##.pivot-shorts
-youtube.com##ytm-shorts-lockup-view-model
+youtube.com##ytm-zz-lockup-view-model
 youtube.com##ytm-reel-shelf-renderer
 ||youtube.com/youtubei/v1/reel/
 youtube.com##.dummy-last-line
